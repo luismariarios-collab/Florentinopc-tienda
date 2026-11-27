@@ -295,6 +295,10 @@ section.block{padding:64px 0}
 .card .price{font-family:'Oswald',sans-serif;font-weight:700;font-size:26px;letter-spacing:.5px}
 .card .cuota{color:var(--muted);font-size:11.5px;margin-top:2px;margin-bottom:14px;font-family:var(--font-mono)}
 .card .cuota b{color:var(--gold-soft);font-weight:600}
+.card .cuota.c-first{margin-bottom:4px}
+.card .cuota12{color:var(--muted);font-size:11.5px;margin-bottom:14px;font-family:var(--font-mono);line-height:1.35}
+.card .cuota12 b{color:var(--gold-soft);font-weight:600}
+.card .cuota12 small{display:block;font-size:10.5px;opacity:.8}
 .card .add{margin-top:auto;width:100%;justify-content:center}
 
 /* CATEGORIES STRIP */
@@ -750,6 +754,7 @@ footer .fnav a:hover{color:var(--gold)}
       <select id="cuotasSel">
         <option value="1">1 pago (contado)</option>
         <option value="3" selected>3 cuotas sin interes - Cuenta DNI</option>
+        <option value="12">12 cuotas sin interés (WhatsApp)</option>
       </select>
     </div>
     <div class="totals"><span class="lbl">Total</span><span class="tot" id="cartTotal">$0</span></div>
@@ -796,7 +801,8 @@ footer .fnav a:hover{color:var(--gold)}
         <div class="pm-old" id="pmOld" style="display:none"></div>
         <div class="pm-price" id="pmPrice"></div>
       </div>
-      <div class="pm-cuota" id="pmCuota"></div>
+      <div class="pm-cuota" id="pmCuota" style="margin-bottom:6px"></div>
+      <div class="pm-cuota" id="pmCuota12"></div>
       <div class="pmodal-actions">
         <button class="btn btn-gold" id="pmAdd">Agregar al carrito</button>
         <button class="btn" id="pmWa" style="background:#25d366;color:#06310f;border:none">Consultar por WhatsApp</button>
@@ -878,6 +884,11 @@ footer .fnav a:hover{color:var(--gold)}
 var WA_NUMBER = '5493388439333';   /* tu WhatsApp en formato internacional */
 var API_URL = 'https://summer-hill-8c74.luismariarios.workers.dev';
 var adminKey = '';
+/* Financiacion: contado + 21% en 12 cuotas (debe coincidir con FIN_RATE del Worker) */
+var FIN_RATE = 1.21;
+var FIN_CUOTAS = 12;
+var FIN_TXT = 'cuotas sin interés';
+function finPrice(p){ return Math.round(p * FIN_RATE); }
 
 
 /* ====== ESTADO ====== */
@@ -1023,7 +1034,8 @@ function renderGrid(){
         old +
         (p.price > 0
           ? '<div class="price">' + money(p.price) + '</div>' +
-            (p.price > 0 ? '<div class="cuota">' + cuotaN + ' cuotas' + siLabel + ' de <b>' + money(p.price / cuotaN) + '</b></div>' : '<div class="cuota" style="color:var(--gold-soft)">Escribinos para saber el precio</div>') +
+            (p.price > 0 ? '<div class="cuota c-first">' + cuotaN + ' cuotas' + siLabel + ' de <b>' + money(p.price / cuotaN) + '</b></div>' +
+              '<div class="cuota12">o ' + FIN_CUOTAS + ' ' + FIN_TXT + ' de <b>' + money(finPrice(p.price) / FIN_CUOTAS) + '</b><small>Precio de lista ' + money(finPrice(p.price)) + '</small></div>' : '<div class="cuota" style="color:var(--gold-soft)">Escribinos para saber el precio</div>') +
             '<button class="btn btn-gold add" data-id="' + p.id + '">Agregar</button>'
           : '<div class="price" style="font-size:20px;color:var(--gold-soft)">Consultar precio</div>' +
             '<div class="cuota">Escribinos para armar tu presupuesto</div>' +
@@ -1135,9 +1147,12 @@ function renderCart(){
 }
 function updateTotals(){
   var total = cartTotal();
-  getEl('cartTotal').innerHTML = money(total);
   var n = parseInt(getEl('cuotasSel').value, 10);
-  if(n === 3){
+  getEl('cartTotal').innerHTML = money(n === FIN_CUOTAS ? finPrice(total) : total);
+  getEl('checkoutMP').style.display = (n === FIN_CUOTAS) ? 'none' : '';
+  if(n === FIN_CUOTAS){
+    getEl('cuotaLine').innerHTML = FIN_CUOTAS + ' ' + FIN_TXT + ' de <b style="color:var(--gold-soft)">' + money(finPrice(total) / FIN_CUOTAS) + '</b> · Precio de lista (contado ' + money(total) + ')<br>Las ' + FIN_CUOTAS + ' cuotas se coordinan por WhatsApp.';
+  } else if(n === 3){
     getEl('cuotaLine').innerHTML = '3 cuotas <b style="color:#4ade80">sin interes</b> de <b style="color:var(--gold-soft)">' + money(total / 3) + '</b> · Promo Cuenta DNI';
   } else {
     getEl('cuotaLine').innerHTML = 'Pago contado';
@@ -1153,9 +1168,10 @@ function checkout(){
   for(var k = 0; k < cart.length; k++){
     text += '- ' + cart[k].qty + 'x ' + cart[k].name + ' (' + money(cart[k].price * cart[k].qty) + ')\n';
   }
-  text += '\nTotal: ' + money(total);
+  if(n === FIN_CUOTAS){ text += '\nTotal precio de lista: ' + money(finPrice(total)) + '\n' + FIN_CUOTAS + ' ' + FIN_TXT + ' de ' + money(finPrice(total) / FIN_CUOTAS) + ' (contado ' + money(total) + ')'; }
+  else { text += '\nTotal: ' + money(total); }
   if(n === 3){ text += '\nPromo Cuenta DNI: 3 cuotas sin interes de ' + money(total / 3); }
-  else { text += '\nPago contado'; }
+  else if(n !== FIN_CUOTAS){ text += '\nPago contado'; }
   var url = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(text);
   window.open(url, '_blank');
 }
@@ -1163,6 +1179,7 @@ function checkout(){
 /* ====== CHECKOUT MERCADO PAGO ====== */
 function payWithMP(){
   if(cart.length === 0){ return; }
+  if(parseInt(getEl('cuotasSel').value, 10) === FIN_CUOTAS){ return; }
   var btn = getEl('checkoutMP');
   var originalHTML = btn.innerHTML;
   btn.disabled = true;
@@ -1622,10 +1639,12 @@ function openProductModal(id){
     var cuotaN = p.cuota_n || 3;
     var siTxt = p.cuota_si ? ' <b style="color:#4ade80">sin interés</b>' : '';
     getEl('pmCuota').innerHTML = p.price > 0 ? (cuotaN + ' cuotas' + siTxt + ' de <b>' + money(p.price / cuotaN) + '</b> · Promo Cuenta DNI') : 'Consultanos por WhatsApp para conocer el precio';
+    getEl('pmCuota12').innerHTML = 'o <b>' + FIN_CUOTAS + ' ' + FIN_TXT + ' de ' + money(finPrice(p.price) / FIN_CUOTAS) + '</b> · Precio de lista ' + money(finPrice(p.price)) + ' (contado ' + money(p.price) + ')';
     getEl('pmAdd').style.display = 'flex';
   } else {
     getEl('pmPrice').innerHTML = '<span style="font-size:22px;color:var(--gold-soft)">Consultar precio</span>';
     getEl('pmCuota').innerHTML = 'Escribinos y armamos tu presupuesto a medida';
+    getEl('pmCuota12').innerHTML = '';
     getEl('pmAdd').style.display = 'none';
   }
   var specs = buildSpecs(p);
@@ -1695,7 +1714,7 @@ function init(){
     if(!p){ return; }
     var cuotaN = p.cuota_n || 3;
     var siTxt = p.cuota_si ? ' (sin interes)' : '';
-    var txt = 'Hola FlorentinoPc! Me interesa:\n\n' + p.name + '\nPrecio: ' + money(p.price) + '\n' + cuotaN + ' cuotas' + siTxt + ' de ' + money(p.price / cuotaN) + '\n\nMe pueden dar mas info?';
+    var txt = 'Hola FlorentinoPc! Me interesa:\n\n' + p.name + '\nPrecio contado: ' + money(p.price) + '\n' + cuotaN + ' cuotas' + siTxt + ' de ' + money(p.price / cuotaN) + '\n' + FIN_CUOTAS + ' ' + FIN_TXT + ' de ' + money(finPrice(p.price) / FIN_CUOTAS) + ' (precio de lista ' + money(finPrice(p.price)) + ')\n\nMe pueden dar mas info?';
     window.open('https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(txt), '_blank');
   };
 
