@@ -180,8 +180,19 @@ header{position:sticky;top:0;z-index:60;background:rgba(10,14,20,0.86);backdrop-
 
 /* HERO */
 .hero{position:relative;min-height:75vh;display:flex;align-items:center;overflow:hidden;background:#05080d}
-.hero-bg{position:absolute;inset:0;background-image:url('./hero-mobile.jpg');background-size:cover;background-position:center 35%}
-@media (min-width:900px){.hero-bg{background-image:url('./hero-desktop.jpg');background-position:center 45%}}
+.hero-bg{position:absolute;inset:0 0 auto 0;height:320px;background-image:url('./hero-a.jpg');background-size:cover;background-position:center 38%;-webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent 100%);mask-image:linear-gradient(to bottom,#000 55%,transparent 100%)}
+.hero-tri{display:none}
+.hero-veil{display:none}
+.hero-inner{padding:250px 20px 60px}
+@media (min-width:900px){
+.hero-bg{display:none}
+.hero-veil{display:block}
+.hero-inner{padding:60px 20px}
+.hero-inner>*{max-width:600px}
+.hero h1{font-size:clamp(36px,4vw,54px)}
+.hero-tri{display:flex;gap:10px;position:absolute;top:0;right:0;bottom:0;width:50%;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 30%);mask-image:linear-gradient(to right,transparent 0,#000 30%)}
+.hero-tri i{flex:1;background-size:cover;background-position:center}
+}
 100%{transform:scale(1)}}
 .reveal{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease}
 .reveal.in-view{opacity:1;transform:translateY(0)}
@@ -227,8 +238,8 @@ header{position:sticky;top:0;z-index:60;background:rgba(10,14,20,0.86);backdrop-
 100%{transform:translateX(-50%)}}
 
 .hero-veil{position:absolute;inset:0;background:radial-gradient(120% 90% at 22% 50%,rgba(6,9,14,0.72) 0%,rgba(6,9,14,0.50) 30%,rgba(6,9,14,0.18) 56%,rgba(6,9,14,0.02) 76%),linear-gradient(to bottom,rgba(6,9,14,0.35) 0%,rgba(6,9,14,0.02) 16%,rgba(6,9,14,0.02) 78%,rgba(6,9,14,0.3) 100%)}
-.hero-inner{position:relative;z-index:2;padding:60px 0}
-.hero-inner{position:relative;z-index:2;padding:60px 0}
+.hero-inner{position:relative;z-index:2}
+.hero-inner{position:relative;z-index:2}
 .hero .eyebrow{text-shadow:0 2px 16px rgba(0,0,0,0.85)}
 .hero h1{font-size:clamp(32px,7.5vw,62px);margin:12px 0 16px;text-transform:uppercase;letter-spacing:-0.5px;text-shadow:0 10px 44px rgba(0,0,0,0.7)}
 .hero h1 i{font-style:normal;color:var(--gold)}
@@ -515,6 +526,7 @@ footer .fnav a:hover{color:var(--gold)}
 <!-- HERO -->
 <section class="hero">
   <div class="hero-bg"></div>
+  <div class="hero-tri"><i style="background-image:url(./hero-a.jpg);background-position:center 40%"></i></div>
   <div class="hero-veil"></div>
   <div class="wrap hero-inner">
     <span class="eyebrow">Tecnologia &amp; Gaming &middot; Ameghino</span>
